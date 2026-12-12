@@ -1,11 +1,15 @@
 ---
 name: insight-charts
-description: Draw research-report-quality charts with matplotlib in two house styles (deep-teal data-vendor style, greyscale sell-side style). Use whenever the user asks for a chart, figure, plot, 图表, 画图, 配图, 可视化, or wants data in a report, deck or article to look professional — trend lines with event dividers, family-coloured stacked bars, bar+line combos, 2x2 panel grids, scenario fans with a value-driver table, capability ladders with stage icons, stacked areas with one highlighted layer, phase charts with dashed boxes and one-line verdicts, profit bridges (waterfalls), histories aligned by year of development, process flows with cost bars, structure comparisons with numbered side notes, stacked components with a total line, donut rings, flywheels and tier diagrams; plus emphasis marks (dashed box, red cross, pin, numbered dot) and era strips. Also covers when to place a chart, how to write its title and caption, and how to lay out a page that makes one point.
+description: Draw research-report-quality charts with matplotlib in two house styles (deep-teal data-vendor style, greyscale sell-side style). Use for charts, figures, plots, 图表, 画图, 配图, 可视化 in reports, decks and articles — trend lines with event dividers, family-coloured stacked bars, bar+line combos, 2x2 panel grids, scenario fans with a value-driver table, capability ladders with stage icons, stacked areas with one highlighted layer, phase charts with dashed boxes and one-line verdicts, profit bridges (waterfalls), histories aligned by year of development, process flows with cost bars, structure comparisons with numbered side notes, stacked components with a total line, donut rings and tier diagrams. Route operating and ecosystem flywheels (经营飞轮、生态飞轮) to insight-flywheels. Other charts support emphasis marks (dashed box, red cross, pin, numbered dot) and era strips. Also covers when to place a chart, how to write its title and caption, and how to lay out a page that makes one point.
 ---
 
 # insight-charts：研报级图表
 
 把数据画成「一眼能读出结论」的图。本技能包含三样东西：一套配色与版式规范、十六个现成画法和一组强调记号（`scripts/insight_charts.py`）、一套「什么时候放图、标题怎么写、一页怎么排」的写作规则。
+
+## 飞轮图入口
+
+遇到公司经营飞轮、增长反馈、生态飞轮或产品壁垒，优先使用同级 [insight-flywheels](../insight-flywheels/SKILL.md)，按其选材、排版和检查流程出图。经营图根据真实反馈关系决定节点和分叉，生态图连底环主业精选 3–5 项。用户只要图时不要加旁注栏、标题区、图例或来源页脚。来源和推演口径随规格保存。仅在用户给出旧版 `wheels` 规格时沿用原布局。下文的通用颜色、标题和页脚规则适用于常规图表。
 
 ## 工作流程
 
@@ -34,14 +38,14 @@ description: Draw research-report-quality charts with matplotlib in two house st
 | 两三个主体的结构（资产、收入、成本）对比，配编号结论 | `share_compare` | mono |
 | 几项投入加起来看总量，还要和对手逐年比 | `stacked_total` | mono |
 | 一个总数由哪几块构成，或者收入和利润的构成对比 | `donuts` | mono |
-| 正反馈的商业逻辑：A 带来 B，B 又带来 A；可以内外两圈交错，也可以画成向外长的螺旋 | `flywheel` | mono |
+| 经营机制如何闭环，哪些产品与壁垒带动主业 | `flywheel` → [独立投研飞轮](../insight-flywheels/SKILL.md) | 专用 |
 | 几类业务按某个维度分层（变现难易、壁垒高低），层与层之间有流量或能力流动 | `tiers` | mono |
 
 **强调记号**：上面大多数画法都接受 `marks`，在图上加虚线框（圈出一段）、红叉（否定一种外推）、贴线小牌（把事件贴在曲线上）、编号圆点（和旁注对应）。`trend_events` 和 `phase_trend` 还接受 `eras`，在图上方画一条「时代条」，最后一段可以带问号。mono 单图接受 `notes`，在右侧放一栏编号结论，做到图文同屏。写法见 `references/recipes.md` 的「通用参数」。
 
 ## 怎么调用
 
-依赖只有 matplotlib。先确认字体：
+常规图表依赖 matplotlib。新版飞轮的独立运行依赖见[输入约定](../insight-flywheels/references/model.md)。常规图表先确认字体。
 
 ```bash
 python scripts/insight_charts.py --fonts     # 中文要显示 ok；否则先装 Noto Sans SC 或思源黑体
@@ -81,9 +85,9 @@ ic.trend_events(x, series, events=[{"at": "May-25", "label": "Opus 4.5"}],
 - `x` 一律是**字符串标签列表**（日期也写成字符串）。事件、标注的位置用标签名或下标指定，下标可以是小数。
 - 数值缺失写 `null`（Python 里 `None`）。
 - 格式代码：`"$"` `"$2"` `"%"` `"%1"` `","` `"x"`，或任意 Python 格式串如 `"{:.1f}"`。百分比按「百分数」传值：7.6% 写 `7.6`，不要写 `0.076`。
-- 所有画法都接受 `title`、`source`；规格里出现画法不认识的键会直接报错并列出可用的键。
+- 常规图表接受 `title`、`source`；规格里出现画法不认识的键会直接报错并列出可用的键。
 - 标题、来源过长会自动折行。也可以用 `\n` 手动指定折行位置。
-- 输出后缀决定格式：`.png`（200 dpi）、`.svg`、`.pdf`。
+- 常规图表的输出后缀决定格式：`.png`（200 dpi）、`.svg`、`.pdf`。
 - 每个函数的完整参数见 `references/recipes.md`。
 
 ## 不可违背的五条
@@ -110,6 +114,8 @@ ic.trend_events(x, series, events=[{"at": "May-25", "label": "Opus 4.5"}],
 - [ ] 用了编号圆点时，旁注里的编号和图上一一对应。
 
 ## 参考文件
+
+- [投研飞轮输入格式](../insight-flywheels/references/model.md) 和[英伟达经营示例](examples/zh_flywheel.json)、[英伟达生态示例](examples/zh_ecosystem.json)。
 
 - `references/recipes.md`：十六个画法的适用场景、参数表、通用参数（强调记号、时代条、旁注）、常见错误。
 - `references/style-tokens.md`：两套主题的色值、字号、线宽、留白。要用别的绘图库复刻本风格时读它。

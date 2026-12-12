@@ -3,7 +3,7 @@
 
     python demo.py            # all
     python demo.py trend_events scenario_fan
-All data here is made up for illustration."""
+The two NVIDIA specs cite public sources. Other data is illustrative."""
 import json
 import os
 import sys
@@ -367,38 +367,18 @@ SPECS.update(zh_cycle_panels=spec_zh_cycle_panels)
 
 
 # ---- 0.3.0: concept diagrams, rings, stacked totals ----
+def _flywheel_example(name):
+    # Keep the source list and business graph in one editable, runnable JSON file.
+    with open(os.path.join(EX, name + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def spec_zh_flywheel():
-    return {
-        "recipe": "flywheel", "number": 8,
-        "title": "三个飞轮互相加速：流量带来规模，规模带来现金，现金再养出一圈圈新业务",
-        "source": "资料来源：作者整理",
-        "wheels": [
-            {"title": "收入增长：", "key": "流量飞轮", "center": "增长",
-             "loops": [{"nodes": ["低成本结构", "更低价格", "客户体验", "流量", "供应商"],
-                        "r": 1.02, "start": 125, "dashed": True},
-                       {"nodes": ["选品与便利", "客户体验", "流量", "供应商"], "r": 0.62, "dashed": True}],
-             "links": [{"from": "center", "to": "低成本结构", "dashed": True},
-                       {"from": "供应商", "to": "低成本结构", "bulge": 0.36, "dashed": True}],
-             "caption": ["选品和低价两条路，都汇到客户体验", "规模越大，成本越低"]},
-            {"title": "现金流增长：", "key": "资本飞轮", "center": "规模增长", "bold_nodes": True,
-             "loops": [{"nodes": ["更快的库存周转\n更强的议价能力", "更强的\n资本循环", "更强的\n现金流",
-                                  "更多的\n低成本资金", "更多的\n资本投入"],
-                        "r": 1.12, "start": 124, "closed": False, "lw": 1.9, "color": "#262626"},
-                       {"nodes": ["更多的\n资本投入", "更低的\n运营成本", "更强的\n现金流"], "start": 210,
-                        "r": 0.62, "closed": False, "lw": 1.9, "color": "#262626"}],
-             "links": [{"from": "center", "to": "更快的库存周转\n更强的议价能力", "lw": 1.9,
-                        "color": "#262626"}],
-             "caption": "现金流越好，融资越容易"},
-            {"kind": "spiral", "title": "用户增长：", "key": "生态飞轮", "center": "增长",
-             "bullets": ["多个刻意不赚钱的业务加在一起", "会员体系把各条业务串起来"],
-             "stages": [{"tag": "2C", "label": "电商平台", "note": "流量与用户"},
-                        {"tag": "2C", "label": "支付金融", "note": "支付与信用"},
-                        {"tag": "2B", "label": "物流网络", "note": "物流赋能"},
-                        {"tag": "2B", "label": "云计算", "note": "技术基础设施"},
-                        {"tag": "2T", "label": "物联网平台", "note": "万物互联"}],
-             "caption": "业务一圈圈向外长，用户始终在中心"},
-        ],
-    }
+    return _flywheel_example("zh_flywheel")
+
+
+def spec_zh_ecosystem():
+    return _flywheel_example("zh_ecosystem")
 
 
 def spec_zh_tiers():
@@ -474,7 +454,7 @@ def spec_zh_stacked_total():
     }
 
 
-SPECS.update(zh_flywheel=spec_zh_flywheel, zh_tiers=spec_zh_tiers, zh_donuts=spec_zh_donuts,
+SPECS.update(zh_flywheel=spec_zh_flywheel, zh_ecosystem=spec_zh_ecosystem, zh_tiers=spec_zh_tiers, zh_donuts=spec_zh_donuts,
              zh_sotp_panels=spec_zh_sotp_panels, zh_stacked_total=spec_zh_stacked_total)
 
 
@@ -495,8 +475,9 @@ if __name__ == "__main__":
     os.makedirs(AS, exist_ok=True)
     for name in (sys.argv[1:] or SPECS):
         spec = SPECS[name]()
-        with open(os.path.join(EX, name + ".json"), "w", encoding="utf-8") as f:
-            json.dump(spec, f, ensure_ascii=False, indent=1)
+        if name not in ("zh_flywheel", "zh_ecosystem"):
+            with open(os.path.join(EX, name + ".json"), "w", encoding="utf-8") as f:
+                json.dump(spec, f, ensure_ascii=False, indent=1)
         path = ic.render(spec, os.path.join(AS, name + ".png"))
         if name not in FULL_COLOUR:
             shrink(path)

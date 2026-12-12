@@ -1,0 +1,57 @@
+{
+  "company": "英伟达",
+  "ecosystem": {
+    "hub": "数据中心计算|1,623.61",
+    "metric": "同比 +59%",
+    "period": "FY26 营收（亿美元）及同比",
+    "core": [
+      "架构迭代",
+      "Blackwell",
+      "客户采购",
+      "研发再投入"
+    ],
+    "tag": "CUDA",
+    "effect": "降低推理成本",
+    "branches": [
+      {
+        "via": "GPU 高速直连",
+        "tag": "集群",
+        "product": "NVLink",
+        "metric": "网络 313.76  +142%",
+        "effect": "提升多卡效率",
+        "to": "Blackwell"
+      },
+      {
+        "via": "神经渲染|DLSS 帧生成",
+        "tag": "显卡",
+        "product": "GeForce",
+        "metric": "游戏 160.42  +41%",
+        "effect": "提升游戏帧率"
+      },
+      {
+        "via": "实时光线追踪",
+        "tag": "设计",
+        "product": "RTX PRO",
+        "metric": "可视化 31.91  +70%",
+        "effect": "加速三维渲染"
+      },
+      {
+        "via": "多传感器融合",
+        "tag": "智驾",
+        "product": "DRIVE AGX",
+        "metric": "汽车 23.49  +39%",
+        "effect": "加速车端推理"
+      }
+    ]
+  },
+  "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000019/q4fy26cfocommentary.htm",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/R85.htm",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+    "https://www.nvidia.com/en-us/data-center/nvlink/",
+    "https://www.nvidia.com/en-us/geforce/technologies/dlss/",
+    "https://blogs.nvidia.com/blog/global-drive-hyperion-ecosystem-full-autonomy/",
+    "https://www.nvidia.com/en-us/products/workstations/rendering/"
+  ],
+  "notes": "截至 2026 年 1 月 25 日的英伟达 2026 财年。数字为市场收入（亿美元）及同比，分别对应数据中心计算、数据中心网络、游戏、专业可视化、汽车。每层产品用于说明业务机制，收入采用整个市场口径。未列 OEM 及其他。箭头为业务推演。"
+}

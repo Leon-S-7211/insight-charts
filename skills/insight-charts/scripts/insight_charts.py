@@ -5,7 +5,7 @@ Two themes, sixteen recipes, shared emphasis marks. Import it, or drive it with 
 
     python insight_charts.py spec.json -o chart.png
 
-Only dependency: matplotlib (numpy comes with it).
+Company flywheels use the sibling insight-flywheels renderer. Other recipes use matplotlib.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from matplotlib.patches import (Circle, Ellipse, FancyArrowPatch, FancyBboxPatch
                                 Polygon, Rectangle)
 from matplotlib.ticker import FuncFormatter, MaxNLocator  # noqa: E402
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 # --------------------------------------------------------------------------
 # Style tokens
@@ -1877,7 +1877,7 @@ def _two_tone(ax, x, y, first, second, size, transform=None, ha="center", colors
 
 
 # --------------------------------------------------------------------------
-# Recipe 13 — flywheel: nodes on a loop around a hub, one or more loops side by side
+# Legacy flywheel layout, retained only for pre-0.5 wheels specifications
 # --------------------------------------------------------------------------
 def _polar(r, th):
     return np.array([r * np.cos(th), r * np.sin(th)])
@@ -2071,7 +2071,53 @@ def _draw_spiral(ax, wheel, hub_color):
                     zorder=8, path_effects=[pe.withStroke(linewidth=2.6, foreground="white")])
 
 
-def flywheel(wheels, title=None, source=None, number=None, hub_color=None, out=None, figsize=None):
+def flywheel(wheels=None, title=None, source=None, number=None, hub_color=None, out=None,
+             figsize=None, *, company=None, operating=None, ecosystem=None, sources=None, notes=None):
+    """Render the standalone skill's graph spec. Keep 0.4 wheels files reproducible."""
+    if wheels is not None:
+        if any(x is not None for x in (company, operating, ecosystem, sources, notes)):
+            raise TypeError("use either legacy wheels or a company graph, not both")
+        return _legacy_flywheel(wheels, title, source, number, hub_color, out, figsize)
+    if any(x is not None for x in (title, source, number, hub_color, figsize)):
+        raise TypeError("title/source/number/hub_color/figsize are only for legacy wheels")
+    if not company or (operating is None and ecosystem is None):
+        raise TypeError("expected company and at least one of operating or ecosystem")
+    if sys.version_info < (3, 10):
+        raise TypeError("insight-flywheels requires Python 3.10 or newer")
+
+    # Keep the standalone renderer isolated: it uses sibling imports such as 'flow'.
+    import shutil
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    engine = Path(__file__).resolve().parents[2] / "insight-flywheels" / "scripts" / "render.py"
+    if not engine.is_file():
+        raise FileNotFoundError("Install insight-flywheels alongside insight-charts in skills/")
+    spec = {k: v for k, v in dict(company=company, operating=operating, ecosystem=ecosystem,
+                                   sources=sources, notes=notes).items() if v is not None}
+    combined = operating is not None and ecosystem is not None
+    dest = Path(out or ("flywheels" if combined else "flywheel.png"))
+    ext = "" if dest.is_dir() else dest.suffix.lower()
+    if ext and (combined or ext not in (".png", ".svg")):
+        raise ValueError("use an output directory for both charts, or .png/.svg for one chart")
+    with tempfile.TemporaryDirectory(prefix="insight-flywheels-") as tmp:
+        src = Path(tmp) / "input.json"
+        src.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        cmd = [sys.executable, str(engine), str(src), "--out", tmp if ext else str(dest)]
+        if ext == ".svg":
+            cmd.append("--svg-only")
+        result = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace")
+        if result.returncode:
+            raise ValueError(result.stderr.strip() or "insight-flywheels render failed")
+        if ext:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            stem = "operating" if operating is not None else "ecosystem"
+            shutil.copyfile(Path(tmp) / (stem + ext), dest)
+    return str(dest)
+
+
+def _legacy_flywheel(wheels, title=None, source=None, number=None, hub_color=None, out=None, figsize=None):
     """Positive-feedback loops, one or several side by side.
 
     A wheel is either
@@ -2397,11 +2443,15 @@ RECIPES = {
 def render(spec, out=None):
     """Render one chart from a dict: {"recipe": name, ...arguments}."""
     spec = dict(spec)
+    if "recipe" not in spec and "company" in spec and ("operating" in spec or "ecosystem" in spec):
+        spec["recipe"] = "flywheel"
     name = spec.pop("recipe")
     if name not in RECIPES:
         raise SystemExit(f"unknown recipe {name!r}; choose from {', '.join(RECIPES)}")
-    out = out or spec.pop("out", None) or f"{name}.png"
-    spec.pop("out", None)
+    company_graph = name == "flywheel" and spec.get("wheels") is None
+    default = "flywheels" if company_graph and spec.get("operating") is not None and spec.get("ecosystem") is not None else f"{name}.png"
+    target = spec.pop("out", None)
+    out = out or target or default
     fn = RECIPES[name]
     params = inspect.signature(fn).parameters
     if not any(p.kind is p.VAR_KEYWORD for p in params.values()):
@@ -2413,14 +2463,15 @@ def render(spec, out=None):
         fig = fn(out=out, **spec)
     except TypeError as e:
         raise SystemExit(f"{name}: {e}. See references/recipes.md for the parameter table.") from None
-    plt.close(fig)
+    if not company_graph:
+        plt.close(fig)
     return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Render an insight-charts JSON spec to an image.")
     ap.add_argument("spec", nargs="?", help="path to a JSON spec, or - for stdin")
-    ap.add_argument("-o", "--out", help="output file (.png, .svg or .pdf)")
+    ap.add_argument("-o", "--out", help="output file (company flywheels: .png, .svg, or a directory for both)")
     ap.add_argument("--list", action="store_true", help="list recipes and icons")
     ap.add_argument("--fonts", action="store_true", help="show which fonts will be used")
     a = ap.parse_args(argv)
@@ -2436,7 +2487,10 @@ def main(argv=None):
     if not a.spec:
         ap.error("spec is required")
     raw = sys.stdin.read() if a.spec == "-" else open(a.spec, encoding="utf-8").read()
-    print(render(json.loads(raw), a.out))
+    try:
+        print(render(json.loads(raw), a.out))
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
     return 0
 
 

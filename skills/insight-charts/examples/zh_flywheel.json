@@ -1,135 +1,75 @@
 {
- "recipe": "flywheel",
- "number": 8,
- "title": "三个飞轮互相加速：流量带来规模，规模带来现金，现金再养出一圈圈新业务",
- "source": "资料来源：作者整理",
- "wheels": [
-  {
-   "title": "收入增长：",
-   "key": "流量飞轮",
-   "center": "增长",
-   "loops": [
+  "company": "英伟达",
+  "operating": [
     {
-     "nodes": [
-      "低成本结构",
-      "更低价格",
-      "客户体验",
-      "流量",
-      "供应商"
-     ],
-     "r": 1.02,
-     "start": 125,
-     "dashed": true
+      "hub": "CUDA 平台",
+      "paths": [
+        [
+          "英伟达 GPU|装机量增加",
+          "更多开发者|学习 CUDA",
+          "优先适配|CUDA",
+          "适配应用增加",
+          "企业采购|英伟达 GPU",
+          "英伟达 GPU|装机量增加"
+        ],
+        [
+          "更多开发者|学习 CUDA",
+          "开源算子增加",
+          "开发周期缩短",
+          "适配应用增加"
+        ],
+        [
+          "CUDA 平台",
+          "cuDNN|预置算子",
+          "开发周期缩短"
+        ],
+        [
+          "CUDA 平台",
+          "旧代码可复用",
+          "跨代迁移|成本降低",
+          "企业采购|英伟达 GPU"
+        ],
+        [
+          "适配应用增加",
+          "渠道覆盖扩大",
+          "企业采购|英伟达 GPU"
+        ]
+      ]
     },
     {
-     "nodes": [
-      "选品与便利",
-      "客户体验",
-      "流量",
-      "供应商"
-     ],
-     "r": 0.62,
-     "dashed": true
+      "hub": "AI 集群扩容",
+      "paths": [
+        [
+          "AI 集群扩容",
+          "系统收入增长",
+          "研发投入增加",
+          "新一代 GPU|吞吐提升",
+          "单个 Token|成本下降",
+          "推理用量增长",
+          "需求超出|现有容量",
+          "AI 集群扩容"
+        ],
+        [
+          "研发投入增加",
+          "NVLink|互联提速",
+          "多卡利用率提高",
+          "单个 Token|成本下降"
+        ],
+        [
+          "研发投入增加",
+          "TensorRT-LLM|推理优化",
+          "单个 Token|成本下降"
+        ]
+      ]
     }
-   ],
-   "links": [
-    {
-     "from": "center",
-     "to": "低成本结构",
-     "dashed": true
-    },
-    {
-     "from": "供应商",
-     "to": "低成本结构",
-     "bulge": 0.36,
-     "dashed": true
-    }
-   ],
-   "caption": [
-    "选品和低价两条路，都汇到客户体验",
-    "规模越大，成本越低"
-   ]
-  },
-  {
-   "title": "现金流增长：",
-   "key": "资本飞轮",
-   "center": "规模增长",
-   "bold_nodes": true,
-   "loops": [
-    {
-     "nodes": [
-      "更快的库存周转\n更强的议价能力",
-      "更强的\n资本循环",
-      "更强的\n现金流",
-      "更多的\n低成本资金",
-      "更多的\n资本投入"
-     ],
-     "r": 1.12,
-     "start": 124,
-     "closed": false,
-     "lw": 1.9,
-     "color": "#262626"
-    },
-    {
-     "nodes": [
-      "更多的\n资本投入",
-      "更低的\n运营成本",
-      "更强的\n现金流"
-     ],
-     "start": 210,
-     "r": 0.62,
-     "closed": false,
-     "lw": 1.9,
-     "color": "#262626"
-    }
-   ],
-   "links": [
-    {
-     "from": "center",
-     "to": "更快的库存周转\n更强的议价能力",
-     "lw": 1.9,
-     "color": "#262626"
-    }
-   ],
-   "caption": "现金流越好，融资越容易"
-  },
-  {
-   "kind": "spiral",
-   "title": "用户增长：",
-   "key": "生态飞轮",
-   "center": "增长",
-   "bullets": [
-    "多个刻意不赚钱的业务加在一起",
-    "会员体系把各条业务串起来"
-   ],
-   "stages": [
-    {
-     "tag": "2C",
-     "label": "电商平台",
-     "note": "流量与用户"
-    },
-    {
-     "tag": "2C",
-     "label": "支付金融",
-     "note": "支付与信用"
-    },
-    {
-     "tag": "2B",
-     "label": "物流网络",
-     "note": "物流赋能"
-    },
-    {
-     "tag": "2B",
-     "label": "云计算",
-     "note": "技术基础设施"
-    },
-    {
-     "tag": "2T",
-     "label": "物联网平台",
-     "note": "万物互联"
-    }
-   ],
-   "caption": "业务一圈圈向外长，用户始终在中心"
-  }
- ]
+  ],
+  "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+    "https://images.nvidia.com/aem-dam/Solutions/homepage/pdf/NVIDIA-Story.pdf",
+    "https://perspectives.nvidia.com/economic-value-inference-software-optimization-datacenter/",
+    "https://www.nvidia.com/en-us/data-center/nvlink/",
+    "https://developer.nvidia.com/cudnn",
+    "https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html"
+  ],
+  "notes": "本图是对经营机制的推演。代码复用适用于兼容的 CUDA 代码和目标架构。比较每个 Token 成本时假设模型、精度与服务要求相同。新增需求超过集群有效容量才会形成扩容压力。"
 }

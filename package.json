@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-insight-charts",
-  "version": "0.4.0",
-  "description": "Research-report-quality charts as an agent skill: two themes, sixteen matplotlib recipes (event-marked trends, family-coloured stacks, bar+line, panel grids, highlighted areas, scenario fans, capability ladders, phase charts, waterfalls, year-aligned comparisons, process costs, structure comparisons, stacked totals, donut rings, flywheels, tier diagrams), shared emphasis marks, plus rules for when to place a chart, how to title it and how to lay out a page.",
+  "version": "0.5.0",
+  "description": "Research charts and business flywheels for agents. Includes matplotlib chart recipes, operating feedback loops and ecosystem maps with SVG and PNG export.",
   "type": "module",
   "main": "index.js",
   "exports": {

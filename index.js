@@ -1,7 +1,6 @@
 // insight-charts bundle entry for DeepSeek Harness.
 //
-// Registers skills/insight-charts/SKILL.md as one on-demand agent skill. The skill's relative
-// paths (scripts/, references/, examples/, assets/) resolve against the skill directory.
+// Register each bundled skill with its own directory for scripts and reference files.
 // Nothing is imported from the harness; the plugin only uses the injected `skills` service.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -10,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'dsh-plugin-insight-charts'
 export const inject = ['skills']
 
-const skillDir = join(dirname(fileURLToPath(import.meta.url)), 'skills', 'insight-charts')
+const skillsRoot = join(dirname(fileURLToPath(import.meta.url)), 'skills')
 
 /** Split SKILL.md into its frontmatter description and its body (LF or CRLF). */
 export function splitFrontmatter(text) {
@@ -26,15 +25,17 @@ export function splitFrontmatter(text) {
 }
 
 export function apply(ctx) {
-  const { description, body } = splitFrontmatter(readFileSync(join(skillDir, 'SKILL.md'), 'utf8'))
-  ctx.effect(() =>
-    ctx.skills.register({
-      name: 'insight-charts',
-      source: 'bundled',
-      description:
-        description ?? 'Draw research-report-quality charts with matplotlib in two house styles.',
-      content: body,
-      resourceBase: { kind: 'directory', path: skillDir },
-    }),
-  )
+  for (const name of ['insight-charts', 'insight-flywheels']) {
+    const skillDir = join(skillsRoot, name)
+    const { description, body } = splitFrontmatter(readFileSync(join(skillDir, 'SKILL.md'), 'utf8'))
+    ctx.effect(() =>
+      ctx.skills.register({
+        name,
+        source: 'bundled',
+        description: description ?? name,
+        content: body,
+        resourceBase: { kind: 'directory', path: skillDir },
+      }),
+    )
+  }
 }

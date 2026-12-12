@@ -1,0 +1,13 @@
+interface:
+  display_name: Insight Charts · 投研飞轮图
+  short_description: 按公司商业模式绘制经营闭环和业务生态飞轮，自动调整节点、层级与曲线
+  default_prompt: 请用 $insight-flywheels 根据公司的业务和公开材料，绘制经营飞轮与生态飞轮，只给图和矢量文件。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

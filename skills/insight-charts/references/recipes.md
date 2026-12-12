@@ -398,39 +398,39 @@
 
 ---
 
-## 15. `flywheel` 飞轮图
+## 15. `flywheel` 经营飞轮与生态飞轮
 
-![](../assets/zh_flywheel.png)
+新版使用独立的 [insight-flywheels](../../insight-flywheels/SKILL.md)。将它和 `insight-charts` 放在同一父目录。新规格不用手填坐标、圆心、角度或环数。完整字段及可运行示例见[关系输入](../../insight-flywheels/references/model.md)。
 
-**什么时候用**：讲正反馈的商业逻辑，A 带来 B，B 带来 C，最后又回到 A。好的飞轮图不是一圈等距的箭头：真实的逻辑往往有两条路汇到同一个节点、有一圈套着另一圈、有一条线从中心穿出来，这些交错正是读者要看的东西。
+### 经营飞轮
 
-**什么时候别用**：链条没有闭环（那是流程，用 `process_cost` 或文字）；节点超过八个（读者记不住）。
+![CUDA 平台与 AI 集群扩容](../assets/zh_flywheel.png)
 
-一个飞轮有三种写法：
+用 `company` 和 `operating` 描述一组有反馈的机制。每个机制给出 `hub` 与 `paths` 或 `relations`。同一个节点在不同路径复用同一个名字。主循环用实线，并行路径、外部驱动和跨点反馈用虚线，两者不表示概率或证据强弱。单向过程可用 `process_cost`。
 
-| 写法 | 画出来是什么 | 适合 |
-|---|---|---|
-| `"nodes": [...]` | 一圈等距节点 | 最简单的单环 |
-| `"loops": [外圈, 内圈]` 加 `"links"` | 内外两圈，同名节点只画一次，第二圈自然穿过第一圈；`links` 加分叉、从中心发出的线、绕外侧的长弧 | 第一、二个飞轮那样的多路径飞轮 |
-| `"kind": "spiral"` 加 `"stages"` | 中心在底部，一圈比一圈宽、一圈比一圈高的螺旋，每圈顶上写一层业务 | 生态一层层向外扩张 |
+[经营双飞轮 JSON](../examples/zh_flywheel.json) 展示了两条不同的回路。只有用量超过现有容量，推理降本才可能通过需求扩张带来采购。该条件应单独保留。
 
-| 参数 | 含义 |
-|---|---|
-| `loops` | `[{"nodes": [...], "r": 1.0, "start": 125, "dashed": true, "closed": true, "lw": 1.4, "color": "#262626"}]`。`r` 是半径（外圈 1 左右，内圈 0.6 左右），`start` 是第一个节点的角度（90 为正上方），按顺时针排；`closed` 为假时这一圈不首尾相连 |
-| `links` | `[{"from": "center" 或节点名, "to": 节点名, "bulge": 0.36, "dir": "cw", "dashed": true}]`。`from` 写 `"center"` 时线从中心圆后面穿出；`bulge` 为正时向外绕，和某条已有的边同起止时会替换它 |
-| `stages` | 螺旋用：`[{"tag": "2C", "label": "电商平台", "note": "流量与用户"}, …]`，从里到外 |
-| `title` `key` | 飞轮上方的标题，`title` 黑色、`key` 红色，排在同一行 |
-| `bullets` | 标题下的要点，一两条 |
-| `center` `caption` | 中心圆里的字；飞轮下方的说明，可以是一句或两句（列表） |
-| `bold_nodes` | 节点字加粗，配合粗黑箭头用 |
-| `hub_color` | 中心圆颜色，默认藏青 |
-| `title` `source` `number` | 整张图的标题、来源、图号 |
+### 生态飞轮
 
-**要点**
-- 先画清楚主环，再加一两条「交错」：一条汇入、一条从中心穿出、一条绕外侧。交错超过三条就乱了。
-- 虚线环表示还在形成或逻辑较弱，实线粗黑表示已经跑通。同一张图里两种都有，读者能看出强弱。
-- 节点写名词短语，四到八个字，可以用 `\n` 分两行，最好都用「更……」开头。
-- 螺旋每层一个标签：红色的层级（2C、2B、2T）加藏青的业务名，灰色小字写这一层提供什么。
+<img src="../assets/zh_ecosystem.png" width="540" alt="英伟达的产品、技术优势与各市场收入">
+
+用 `company` 和 `ecosystem` 描述主业与相邻业务。`core[1]` 计一项，`branches` 放 2–4 项，按客户购买的独立业务或产品族归并。支线用 `via` 表示能力、`product` 表示业务或产品、`effect` 表示效果。按真实关系设置 `from` 和 `to`。存在可靠的同期间数据时标明 `period` 和 `metric`。区分公司、分部和产品口径，分支上的 `metric` 和 `moat` 二选一。
+
+[生态飞轮 JSON](../examples/zh_ecosystem.json) 包含各项收入的公开出处。示例数字对应英伟达 2026 财年的市场分类，产品名用来解释技术如何创造客户价值。
+
+### 渲染
+
+下面的命令从 `skills/insight-charts` 运行。独立渲染器要求 Python 3.10+。PNG 需 Inkscape 或 CairoSVG。建议安装 FontTools、fontconfig、Noto Sans CJK SC 和 Liberation Sans。
+
+```bash
+python3 ../insight-flywheels/scripts/render.py examples/zh_flywheel.json --out output --individual
+python3 ../insight-flywheels/scripts/render.py examples/zh_ecosystem.json --out output
+python3 scripts/insight_charts.py examples/zh_ecosystem.json -o ecosystem.svg
+```
+
+总入口 `ic.render(spec, out)` 接受独立规格，也接受附加 `"recipe": "flywheel"` 的规格。直接调用 `ic.flywheel(company=..., operating=..., ecosystem=..., out="output")` 可同时出两类图。单类图可指定 PNG 或 SVG 文件名，两类同时生成需指定目录。新版 `notes` 为 SVG 元数据，不使用常规图表的旁注栏。
+
+旧的 `wheels` 输入仍可复现原来的 `nodes`、`loops`、`links` 和 `stages` 版式。不可和新版字段混用。
 
 ---
 
